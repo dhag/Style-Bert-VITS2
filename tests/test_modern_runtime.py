@@ -30,3 +30,18 @@ def test_pitch_adjustment():
 
 def test_model_api():
     assert callable(TTSModel.infer)
+
+
+def test_colab_dependency_versions():
+    from importlib.metadata import version
+    from packaging.version import Version
+
+    assert Version(version("transformers")) >= Version("5")
+    assert Version(version("huggingface-hub")) >= Version("1.32")
+    assert Version(version("nltk")) >= Version("3.9")
+
+
+def test_english_nltk_tagger():
+    from style_bert_vits2.nlp.english.g2p import _get_g2p
+
+    assert _get_g2p()("Hello world.")
