@@ -213,11 +213,14 @@ def infer(
         x_tst = phones.to(device).unsqueeze(0)
         tones = tones.to(device).unsqueeze(0)
         lang_ids = lang_ids.to(device).unsqueeze(0)
-        bert = bert.to(device).unsqueeze(0)
-        ja_bert = ja_bert.to(device).unsqueeze(0)
-        en_bert = en_bert.to(device).unsqueeze(0)
+        # Transformers 5 can load BERT in its checkpoint dtype (e.g. FP16).
+        # The synthesizer may still use FP32; align floating-point inputs at its boundary.
+        inference_dtype = next(net_g.parameters()).dtype
+        bert = bert.to(device=device, dtype=inference_dtype).unsqueeze(0)
+        ja_bert = ja_bert.to(device=device, dtype=inference_dtype).unsqueeze(0)
+        en_bert = en_bert.to(device=device, dtype=inference_dtype).unsqueeze(0)
         x_tst_lengths = torch.LongTensor([phones.size(0)]).to(device)
-        style_vec_tensor = torch.from_numpy(style_vec).to(device).unsqueeze(0)
+        style_vec_tensor = torch.from_numpy(style_vec).to(device=device, dtype=inference_dtype).unsqueeze(0)
         del phones
         sid_tensor = torch.LongTensor([sid]).to(device)
 
