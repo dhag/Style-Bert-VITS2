@@ -7,7 +7,7 @@ name = "style-bert-vits2"
 dynamic = ["version"]
 description = "Style-Bert-VITS2: Bert-VITS2 with more controllable voice styles."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.11"
 license = "AGPL-3.0"
 keywords = []
 authors = [
@@ -16,9 +16,9 @@ authors = [
 classifiers = [
     "Development Status :: 4 - Beta",
     "Programming Language :: Python",
-    "Programming Language :: Python :: 3.9",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
     "Programming Language :: Python :: Implementation :: CPython",
 ]
 dependencies = [
@@ -30,14 +30,14 @@ dependencies = [
     "nltk<=3.8.1",
     "num2words",
     "numba",
-    "numpy<2",
+    "numpy>=2,<3",
     "onnxruntime",
     "pydantic>=2.0",
-    "pyopenjtalk-dict",
+    "pyopenjtalk-plus",
     "pypinyin",
-    "pyworld-prebuilt",
+    "pyworld>=0.3.5,<0.4",
     "safetensors",
-    "transformers",
+    "transformers>=4.48,<5",
 ]
 
 [project.optional-dependencies]
@@ -91,7 +91,7 @@ cov-report = ["- coverage combine", "coverage report"]
 # Usage: `hatch run test:cov`
 cov = ["test-cov", "cov-report"]
 [[tool.hatch.envs.test.matrix]]
-python = ["3.9", "3.10", "3.11"]
+python = ["3.11", "3.12", "3.13"]
 
 # for ONNX inference (without PyTorch dependency)
 [tool.hatch.envs.test-onnx]
@@ -118,7 +118,7 @@ cov-report = ["- coverage combine", "coverage report"]
 # Usage: `hatch run test-onnx:cov`
 cov = ["test-cov", "cov-report"]
 [[tool.hatch.envs.test-onnx.matrix]]
-python = ["3.9", "3.10", "3.11"]
+python = ["3.11", "3.12", "3.13"]
 
 [tool.hatch.envs.style]
 detached = true
