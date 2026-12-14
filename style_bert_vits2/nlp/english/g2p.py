@@ -1,5 +1,8 @@
 import re
 
+from functools import lru_cache
+
+import nltk
 from g2p_en import G2p
 
 from style_bert_vits2.constants import Languages
@@ -82,8 +85,19 @@ ARPA = {
     "L",
     "SH",
 }
-_g2p = G2p()
 eng_dict = get_dict()
+
+
+@lru_cache(maxsize=1)
+def _get_g2p() -> G2p:
+    # NLTK 3.9+ uses the language-specific JSON tagger instead of the old pickle.
+    try:
+        nltk.data.find("taggers/averaged_perceptron_tagger_eng/")
+    except LookupError:
+        if not nltk.download("averaged_perceptron_tagger_eng", quiet=True):
+            raise RuntimeError("Could not download the NLTK English POS tagger.")
+    return G2p()
+
 
 
 def g2p(text: str) -> tuple[list[str], list[int], list[int]]:
@@ -107,7 +121,7 @@ def g2p(text: str) -> tuple[list[str], list[int], list[int]]:
                 temp_phones += [__post_replace_ph(i) for i in phns]
                 temp_tones += tns
             else:
-                phone_list = list(filter(lambda p: p != " ", _g2p(w)))
+                phone_list = list(filter(lambda p: p != " ", _get_g2p()(w)))
                 phns, tns = [], []
                 for ph in phone_list:
                     if ph in ARPA:
