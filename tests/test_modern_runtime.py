@@ -37,7 +37,7 @@ def test_colab_dependency_versions():
     from packaging.version import Version
 
     assert Version(version("transformers")) >= Version("5")
-    assert Version(version("huggingface-hub")) >= Version("1.32")
+    assert Version("1.32") <= Version(version("huggingface-hub")) < Version("2")
     assert Version(version("nltk")) >= Version("3.9")
 
 
