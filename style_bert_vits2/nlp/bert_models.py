@@ -18,10 +18,8 @@ from transformers import (
     AutoModelForMaskedLM,
     AutoTokenizer,
     DebertaV2Model,
-    DebertaV2TokenizerFast,
     PreTrainedModel,
-    PreTrainedTokenizer,
-    PreTrainedTokenizerFast,
+    PreTrainedTokenizerBase,
 )
 
 from style_bert_vits2.constants import DEFAULT_BERT_MODEL_PATHS, Languages
@@ -39,7 +37,7 @@ __loaded_models: dict[Languages, Union[PreTrainedModel, DebertaV2Model]] = {}
 # 各言語ごとのロード済みの BERT トークナイザーを格納する辞書
 __loaded_tokenizers: dict[
     Languages,
-    Union[PreTrainedTokenizer, PreTrainedTokenizerFast, DebertaV2TokenizerFast],
+    PreTrainedTokenizerBase,
 ] = {}
 
 
@@ -121,7 +119,7 @@ def load_tokenizer(
     pretrained_model_name_or_path: Optional[str] = None,
     cache_dir: Optional[str] = None,
     revision: str = "main",
-) -> Union[PreTrainedTokenizer, PreTrainedTokenizerFast, DebertaV2TokenizerFast]:
+) -> PreTrainedTokenizerBase:
     """
     指定された言語の BERT トークナイザーをロードし、ロード済みの BERT トークナイザーを返す。
     一度ロードされていれば、ロード済みの BERT トークナイザーを即座に返す。
@@ -142,7 +140,7 @@ def load_tokenizer(
         revision (str): モデルの Hugging Face 上の Git リビジョン。指定しない場合は最新の main ブランチの内容が利用される (デフォルト: None)
 
     Returns:
-        Union[PreTrainedTokenizer, PreTrainedTokenizerFast, DebertaV2TokenizerFast]: ロード済みの BERT トークナイザー
+        PreTrainedTokenizerBase: ロード済みの BERT トークナイザー
     """
 
     # すでにロード済みの場合はそのまま返す
@@ -162,19 +160,12 @@ def load_tokenizer(
 
     # BERT トークナイザーをロードし、辞書に格納して返す
     ## 英語のみ DebertaV2TokenizerFast でロードする必要がある
-    if language == Languages.EN:
-        __loaded_tokenizers[language] = DebertaV2TokenizerFast.from_pretrained(
-            pretrained_model_name_or_path,
-            cache_dir=cache_dir,
-            revision=revision,
-        )
-    else:
-        __loaded_tokenizers[language] = AutoTokenizer.from_pretrained(
-            pretrained_model_name_or_path,
-            cache_dir=cache_dir,
-            revision=revision,
-            use_fast=True,  # デフォルトで True だが念のため明示的に指定
-        )
+    # Transformers 5 selects the model-specific tokenizer via AutoTokenizer.
+    __loaded_tokenizers[language] = AutoTokenizer.from_pretrained(
+        pretrained_model_name_or_path,
+        cache_dir=cache_dir,
+        revision=revision,
+    )
     logger.info(
         f"Loaded the {language.name} BERT tokenizer from {pretrained_model_name_or_path}"
     )
